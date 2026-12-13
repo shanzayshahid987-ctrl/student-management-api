@@ -2,7 +2,15 @@ package student_.api;
 
 import java.time.LocalDate;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
+//Entity tells database to make table from this class
+@Entity
 public class Student{
+
+    //ID marks the primary key in table
+    @Id
     private String enrollmentNumber;
     private String name;
     private String fatherName;

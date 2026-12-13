@@ -1,79 +1,61 @@
 package student_.api;
 
-import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
 public class StudentService {
 
-    private List<Student> students = new ArrayList<>();
+     private final StudentRepository studentRepository;
 
+     public StudentService(StudentRepository studentRepository){
+        this.studentRepository= studentRepository;
+     }
     public List<Student> getStudents() {
-        return students;
+        return studentRepository.findAll();
     }
 
     // HTTP method GET services
     // returns the student with the designated ID defined by user
     public Student getStudentById(String enrollmentNumber) {
-        for (Student s : students) {
-            if (s.getEnrollmentNumber().equals(enrollmentNumber)) {
-                return s;
-            }
-        }
-        return null;
+      return  studentRepository.findById(enrollmentNumber).orElse(null);
     }
+
 
     // return the list of students within same department
     public List<Student> getStudentByDepartment(String department) {
-        List<Student> studentt = new ArrayList<>();
-        for (Student s : students) {
-            if (s.getDepartment().equals(department)) {
-                studentt.add(s);
-            }
-        }
-        return studentt;
+      return studentRepository.findByDepartment(department);
     }
 
     // returns the list of student wihtin same section
     public List<Student> getStudentBySection(String section) {
-        List<Student> studentt = new ArrayList<>();
-        for (Student s : students) {
-            if (s.getSection().equals(section)) {
-                studentt.add(s);
-            }
-        }
-        return studentt;
+        return studentRepository.findBySection(section);
     }
 
     // add the new student- http method of PUT
     public Student addStudent(Student s) {
-        if(s!=null){
-        students.add(s);
-        return s;
-        }
-        return null;
+        if(s==null||s.getEnrollmentNumber().equals(null)||
+            studentRepository.existsById(s.getEnrollmentNumber())){
+                return null;
+            }
+         return studentRepository.save(s);
 
     }
 
     // HTTP method- PUT replace all the existing data except enrollment number
     public Student updateStudent(String enrollmentNumber, Student update) {
-        for (int i = 0; i < students.size(); i++) {
-            if (students.get(i).getEnrollmentNumber().equals(enrollmentNumber)) {
-                update.setEnrollmentNumber(enrollmentNumber);
-                students.set(i, update);
-                return update;
-
-            }
-        }
+       if(!studentRepository.existsById(enrollmentNumber)){
         return null;
+       }
+       update.setEnrollmentNumber(enrollmentNumber);
+       return studentRepository.save(update);
     }
 
     // HTTP methood- DELETE will remove the single student
     public Student deleteStudent(String enrollmentNumber) {
         Student s = getStudentById(enrollmentNumber);
         if(s!=null){
-            students.remove(s);
+            studentRepository.delete(s);
         }
         return s;
     }
@@ -105,7 +87,7 @@ public class StudentService {
         if (patch.getCgpa() != null) {
             exist.setCgpa(patch.getCgpa());
         }
-        return exist;
+        return studentRepository.save(exist);
 
     }
 
