@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
 @RestController
 @RequestMapping("/students")
 public class StudentController {
@@ -36,47 +39,75 @@ public class StudentController {
 
     // returns the number with enrollment number declared as path variable
     @GetMapping("/{enrollmentNumber}")
-    public Student getStudentById(@PathVariable String enrollmentNumber) {
-        return studentService.getStudentById(enrollmentNumber);
+    public ResponseEntity<Student> getStudentById(@PathVariable String enrollmentNumber) {
+          Student s = studentService.getStudentById(enrollmentNumber);
+    if (s == null) {
+        return ResponseEntity.notFound().build();
+    }
+    return ResponseEntity.ok(s);
     }
 
     // returns the list of students of given department declared as request
     // parameter
     @GetMapping(params = "department")
-    public List<Student> getStudentsByDepartment(@RequestParam String department) {
-        return studentService.getStudentByDepartment(department);
+    public ResponseEntity<List<Student>> getStudentsByDepartment(@RequestParam String department) {
+    List<Student> selected = studentService.getStudentByDepartment(department);
+        return ResponseEntity.ok(selected);
+
     }
+
 
     // return the list of students within section
     @GetMapping(params = "section")
-    public List<Student> getStudentsBySection(@RequestParam String section) {
-        return studentService.getStudentBySection(section);
+    public ResponseEntity<List<Student>> getStudentBySection(@RequestParam String section) {
+        List<Student> selected = studentService.getStudentBySection(section);
+        return ResponseEntity.ok(selected);
+
     }
 
     //mapping POST http method
     @PostMapping
-    public Student addStudent(@RequestBody Student s) {
-        return studentService.addStudent(s);
+    public ResponseEntity<Student> addStudent(@RequestBody Student s) {
+        if(s==null|| s.getEnrollmentNumber()==null|| s.getEnrollmentNumber().isBlank()){
+            return ResponseEntity.badRequest().build();
+        }
+        Student save = studentService.addStudent(s);
+        if(save==null){
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(save);
     }
 
     //mapping PUT http method
     @PutMapping("/{enrollmentNumber}")
-    public Student updateStudent(@PathVariable String enrollmentNumber,
+    public ResponseEntity<Student> updateStudent(@PathVariable String enrollmentNumber,
             @RequestBody Student s) {
-        return studentService.updateStudent(enrollmentNumber, s);
+        Student updated=  studentService.updateStudent(enrollmentNumber, s);
+        if(updated==null){
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updated);
     }
 
     //mapping PATCH http method
     @PatchMapping("/{enrollmentNumber}")
-    public Student patchStudent(@PathVariable String enrollmentNumber,
+    public ResponseEntity<Student> patchStudent(@PathVariable String enrollmentNumber,
             @RequestBody Student s) {
-        return studentService.patchStudent(enrollmentNumber, s);
-    }
+          Student patched=  studentService.patchStudent(enrollmentNumber, s);
+           if(patched==null){
+            return ResponseEntity.notFound().build();
+           }
+           return ResponseEntity.ok(patched);
+        }
 
     //mapping DELETE http method
     @DeleteMapping("/{enrollmentNumber}")
-    public Student deleteStudent(@PathVariable String enrollmentNumber) {
-        return studentService.deleteStudent(enrollmentNumber);
+    public ResponseEntity<Void> deleteStudent(@PathVariable String enrollmentNumber) {
+        Student delete = studentService.deleteStudent(enrollmentNumber);
+        if(delete==null){
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
     }
 
 }
